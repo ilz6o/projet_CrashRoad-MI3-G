@@ -3,7 +3,7 @@
 
 #define ANNEE_MIN 2005
 #define ANNEE_MAX 2024
-#define NB_ANNEES 2024
+#define NB_ANNEES 20
 #define NB_GRAVITES 5
 
 
@@ -18,9 +18,9 @@ typedef struct {
 
 //  Tableau contenant les statistiques des 20 NB_ANNEES
 
-typedef struc {
+typedef struct {
     StatistiquesAnnee annees[NB_ANNEES];
-} DonneesAnnee;
+} DonneesAnnees;
 
 
 // Prototypes des fonctions
