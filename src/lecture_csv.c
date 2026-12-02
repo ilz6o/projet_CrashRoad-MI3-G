@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+
 #define TAILLE_LIGNE 256
 #define MAX_ID_ACCIDENT 100000
 
