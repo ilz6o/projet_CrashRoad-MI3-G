@@ -1,1 +1,46 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "donnees_annee.h"
+#include "lecture_csv.h"
+#include "menu_annee.h"
 
+int main(int argc, char *argv[]) {
+
+  
+    if (argc != 3) {
+        printf("Erreur : nombre d'arguments incorrect.\n");
+        printf("Usage : %s <MODE> <fichier.csv>\n", argv[0]);
+        printf("Modes disponibles : YEAR_DATA, AGE_DATA, CRASH_DATA\n");
+        return 1;
+    }
+
+  
+    char *mode = argv[1];
+    char *nom_fichier = argv[2];
+
+  
+    if (strcmp(mode, "YEAR_DATA") == 0) {
+        DonneesAnnees donnees;
+
+      
+        initialiser_donnees_annees(&donnees);
+        lire_csv_annees(nom_fichier, &donnees);
+        lancer_menu_annees(&donnees);
+
+      
+    } else if (strcmp(mode, "AGE_DATA") == 0) {
+        printf("Mode AGE_DATA en cours de developpement (fichier : %s).\n", nom_fichier);
+
+    } else if (strcmp(mode, "CRASH_DATA") == 0) {
+        printf("Mode CRASH_DATA en cours de developpement (fichier : %s).\n", nom_fichier);
+
+    } else {
+        printf("Erreur : mode '%s' inconnu.\n", mode);
+        printf("Modes disponibles : YEAR_DATA, AGE_DATA, CRASH_DATA\n");
+        return 1;
+    }
+
+  
+    return 0;
+}
