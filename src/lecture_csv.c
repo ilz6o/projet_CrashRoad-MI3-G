@@ -129,6 +129,75 @@ int lire_csv_annees(char nom_fichier[], DonneesAnnees *donnees) {
 }
 
 
+// Lecture du CSV pour le mode AGE_DATA
+
+ChainonAge *lire_csv_ages(char nom_fichier[]) {
+
+    FILE *fichier = fopen(nom_fichier, "r");
+    char ligne[TAILLE_LIGNE];
+
+    ChainonAge *liste = NULL;
+
+    int annee, id_accident, vehicule, emplacement;
+    int type_usager, gravite, genre, naissance, motif;
+    int age;
+
+    if (fichier == NULL) {
+        printf("Erreur : impossible d'ouvrir le fichier.\n");
+        exit(1);
+    }
+
+    // Ignorer la premiere ligne du CSV
+
+    if (fgets(ligne, TAILLE_LIGNE, fichier) == NULL) {
+        printf("Erreur : fichier vide ou illisible.\n");
+        exit(1);
+    }
+
+    // Lecture du fichier ligne par ligne
+
+    while (fgets(ligne, TAILLE_LIGNE, fichier) != NULL) {
+
+        if (ligne[0] == '\n' || ligne[0] == '\r') {
+            continue;
+        }
+
+        if (sscanf(ligne, "%d;%d;%d;%d;%d;%d;%d;%d;%d",
+                   &annee, &id_accident, &vehicule, &emplacement,
+                   &type_usager, &gravite, &genre, &naissance,
+                   &motif) != 9) {
+
+            printf("Erreur : format du CSV invalide.\n");
+            exit(1);
+        }
+
+        if (annee < ANNEE_MIN || annee > ANNEE_MAX ||
+            naissance < 0 || naissance > annee) {
+
+            printf("Erreur : annee invalide.\n");
+            exit(1);
+        }
+
+        // Calcul de l'age et ajout dans la liste
+
+        if (naissance != 0) {
+
+            age = annee - naissance;
+
+            liste = ajouter_personne_age(liste, age,
+                                         type_usager, genre);
+        }
+    }
+
+    if (ferror(fichier)) {
+        printf("Erreur : lecture du fichier.\n");
+        exit(1);
+    }
+
+    fclose(fichier);
+
+    return liste;
+}
 
 
 
