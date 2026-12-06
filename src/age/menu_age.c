@@ -1,0 +1,195 @@
+#include "menu_age.h"
+#include <stdio.h>
+
+// Compter les personnes d'un age selon les filtres
+
+int compter_personnes_age(ChainonAge *chainon, int type, int genre) {
+    int i, j;
+    int total = 0;
+
+    for (i = 0; i < NB_TYPES_USAGERS; i++) {
+        for (j = 0; j < NB_GENRES; j++) {
+
+            if ((type == -1 || type == i) &&
+                (genre == -1 || genre == j)) {
+
+                total += chainon->personnes[i][j];
+            }
+        }
+    }
+
+    return total;
+}
+
+
+// Affichage de la pyramide des ages
+
+void afficher_pyramide_age(ChainonAge *liste, int mode,
+                           int type_usager, int genre) {
+
+    const char *types[] = {"Type inconnu", "Conducteurs",
+                           "Passagers", "Pietons"};
+
+    const char *genres[] = {"Genre inconnu", "Hommes", "Femmes"};
+
+    ChainonAge *courant;
+
+    int categorie, nb_categories, type, sexe;
+    int total, nombre, j;
+    float pourcentage;
+
+    if (mode == 1) {
+        nb_categories = NB_TYPES_USAGERS;
+    } else {
+        nb_categories = NB_GENRES;
+    }
+
+    for (categorie = 0; categorie < nb_categories; categorie++) {
+
+        type = type_usager;
+        sexe = genre;
+
+        if (type == 0) type = -1;
+        if (sexe == 0) sexe = -1;
+
+        if (mode == 1) {
+
+            if (type_usager != 0 && categorie != type_usager) {
+                continue;
+            }
+
+            type = categorie;
+            printf("\n--- %s ---\n", types[categorie]);
+
+        } else {
+
+            if (genre != 0 && categorie != genre) {
+                continue;
+            }
+
+            sexe = categorie;
+            printf("\n--- %s ---\n", genres[categorie]);
+        }
+
+        // Premier parcours : calcul du total
+
+        total = 0;
+        courant = liste;
+
+        while (courant != NULL) {
+            total += compter_personnes_age(courant, type, sexe);
+            courant = courant->suivant;
+        }
+
+        if (total == 0) {
+            printf("Aucune personne pour cette categorie.\n");
+            continue;
+        }
+
+        printf("Nombre de personnes : %d\n", total);
+        printf("Une etoile = environ 1 %%\n");
+
+        // Second parcours : affichage des pourcentages
+
+        courant = liste;
+
+        while (courant != NULL) {
+
+            nombre = compter_personnes_age(courant, type, sexe);
+
+            if (nombre > 0) {
+
+                pourcentage = 100.0f * nombre / total;
+
+                printf("%3d ans | %6.2f %% | ",
+                       courant->age, pourcentage);
+
+                for (j = 0; j < (int)(pourcentage + 0.5f); j++) {
+                    printf("*");
+                }
+
+                printf("\n");
+            }
+
+            courant = courant->suivant;
+        }
+    }
+}
+
+
+// Lecture et verification d'un choix
+
+int lire_choix_age(int max) {
+    int choix, caractere, resultat;
+
+    while (1) {
+
+        resultat = scanf("%d", &choix);
+
+        if (resultat == EOF) {
+            return -1;
+        }
+
+        if (resultat == 1 && choix >= 0 && choix <= max) {
+            return choix;
+        }
+
+        while ((caractere = getchar()) != '\n'
+               && caractere != EOF) {
+        }
+
+        if (caractere == EOF) {
+            return -1;
+        }
+
+        printf("Choix invalide. Reessayez : ");
+    }
+}
+
+
+// Menu de consultation des ages
+
+void lancer_menu_ages(ChainonAge *liste) {
+
+    int mode, type_usager, genre;
+
+    while (1) {
+
+        printf("\n===== AGE_DATA =====\n");
+        printf("1. Statistiques par type d'usager\n");
+        printf("2. Statistiques par genre\n");
+        printf("0. Quitter\n");
+        printf("Votre choix : ");
+
+        mode = lire_choix_age(2);
+
+        if (mode <= 0) {
+            return;
+        }
+
+        printf("\n0. Tous\n");
+        printf("1. Conducteurs\n");
+        printf("2. Passagers\n");
+        printf("3. Pietons\n");
+        printf("Type d'usager : ");
+
+        type_usager = lire_choix_age(3);
+
+        if (type_usager == -1) {
+            return;
+        }
+
+        printf("\n0. Tous\n");
+        printf("1. Hommes\n");
+        printf("2. Femmes\n");
+        printf("Genre : ");
+
+        genre = lire_choix_age(2);
+
+        if (genre == -1) {
+            return;
+        }
+
+        afficher_pyramide_age(liste, mode, type_usager, genre);
+    }
+}
