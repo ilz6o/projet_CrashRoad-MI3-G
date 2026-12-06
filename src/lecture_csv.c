@@ -1,112 +1,136 @@
 #include "lecture_csv.h"
 #include <stdio.h>
 #include <stdlib.h>
-
+#include <limits.h>
 
 #define TAILLE_LIGNE 256
-#define MAX_ID_ACCIDENT 100000
 
 int lire_csv_annees(char nom_fichier[], DonneesAnnees *donnees) {
-    FILE *fichier = fopen(nom_fichier, "r");
-    if (fichier == NULL) {
-        printf("Erreur : impossible d'ouvrir le fichier %s.\n", nom_fichier);
-        exit(1);
-    }
 
+    FILE *fichier = fopen(nom_fichier, "r");
     char ligne[TAILLE_LIGNE];
 
-    
-    if (fgets(ligne, TAILLE_LIGNE, fichier) == NULL) {
-        printf("Erreur : le fichier %s est vide.\n", nom_fichier);
-        fclose(fichier);
+    int tailles[NB_ANNEES] = {0};
+    char *accidents_vus[NB_ANNEES] = {NULL};
+
+    int annee, id_accident, gravite, indice, i, j;
+    int vehicule, emplacement, type_usager, genre, naissance, motif;
+
+    if (fichier == NULL) {
+        printf("Erreur : impossible d'ouvrir %s.\n", nom_fichier);
         exit(1);
     }
 
+    initialiser_donnees_annees(donnees);
 
-
-
-
-    int *accidents_vus[NB_ANNEES];
-    int taille_tab[NB_ANNEES];
-
-    for (int i = 0; i < NB_ANNEES; i++) {
-        taille_tab[i] = MAX_ID_ACCIDENT;
-        accidents_vus[i] = calloc(taille_tab[i], sizeof(int));
-        if (accidents_vus[i] == NULL) {
-            printf("Erreur : probleme d'allocation memoire.\n");
-            exit(1);
-        }
+    // Ignorer la ligne des noms de colonnes
+    if (fgets(ligne, TAILLE_LIGNE, fichier) == NULL) {
+        printf("Erreur : fichier vide ou illisible.\n");
+        exit(1);
     }
 
-    
-    int annee, id_accident, emplacement, type_usager, gravite, genre, annee_naissance, motif;
-    int numero_ligne = 1;
-
-
-    
+    // Premier parcours : trouver la taille de chaque tableau
     while (fgets(ligne, TAILLE_LIGNE, fichier) != NULL) {
-        numero_ligne++;
-
 
         if (ligne[0] == '\n' || ligne[0] == '\r') {
             continue;
         }
 
+        if (sscanf(ligne, "%d;%d", &annee, &id_accident) != 2 ||
+            annee < ANNEE_MIN || annee > ANNEE_MAX ||
+            id_accident < 0 || id_accident == INT_MAX) {
 
-
-
-
-        
-        int nb_lus = sscanf(ligne, "%d;%d;%*[^;];%d;%d;%d;%d;%d;%d",
-                            &annee, &id_accident, &emplacement, &type_usager,
-                            &gravite, &genre, &annee_naissance, &motif);
-
-        if (nb_lus != 8) {
-            printf("Erreur de format dans le fichier a la ligne %d.\n", numero_ligne);
-            fclose(fichier);
+            printf("Erreur : annee ou identifiant invalide.\n");
             exit(1);
         }
 
-        
-        if (annee >= ANNEE_MIN && annee <= ANNEE_MAX && id_accident >= 0) {
-            int indice_annee = annee - ANNEE_MIN;
+        indice = annee - ANNEE_MIN;
 
-            
-            if (id_accident >= taille_tab[indice_annee]) {
-                int ancienne_taille = taille_tab[indice_annee];
-                int nouvelle_taille = id_accident + 10000;
-
-                int *temp = realloc(accidents_vus[indice_annee], nouvelle_taille * sizeof(int));
-                if (temp == NULL) {
-                    printf("Erreur : probleme d'allocation memoire.\n");
-                    exit(1);
-                }
-                accidents_vus[indice_annee] = temp;
-
-               
-                for (int k = ancienne_taille; k < nouvelle_taille; k++) {
-                    accidents_vus[indice_annee][k] = 0;
-                }
-                taille_tab[indice_annee] = nouvelle_taille;
-            }
-
-         
-            if (accidents_vus[indice_annee][id_accident] == 0) {
-                accidents_vus[indice_annee][id_accident] = 1;
-                ajouter_accident(donnees, annee);
-            }
-
-
-            
-            ajouter_victime(donnees, annee, gravite);
+        if (id_accident + 1 > tailles[indice]) {
+            tailles[indice] = id_accident + 1;
         }
     }
 
-    
-    for (int i = 0; i < NB_ANNEES; i++) {
+    if (ferror(fichier)) {
+        printf("Erreur : lecture du fichier.\n");
+        exit(1);
+    }
+
+    // Allocation et initialisation des tableaux
+    for (i = 0; i < NB_ANNEES; i++) {
+
+        if (tailles[i] > 0) {
+
+            accidents_vus[i] = malloc(tailles[i] * sizeof(char));
+
+            if (accidents_vus[i] == NULL) {
+                printf("Erreur : allocation memoire.\n");
+                exit(1);
+            }
+
+            for (j = 0; j < tailles[i]; j++) {
+                accidents_vus[i][j] = 0;
+            }
+        }
+    }
+
+    // Revenir au debut et ignorer de nouveau l'en-tete
+    if (fseek(fichier, 0, SEEK_SET) != 0 ||
+        fgets(ligne, TAILLE_LIGNE, fichier) == NULL) {
+
+        printf("Erreur : impossible de relire le fichier.\n");
+        exit(1);
+    }
+
+    // Second parcours : compter les accidents et les victimes
+    while (fgets(ligne, TAILLE_LIGNE, fichier) != NULL) {
+
+        if (ligne[0] == '\n' || ligne[0] == '\r') {
+            continue;
+        }
+
+        if (sscanf(ligne, "%d;%d;%d;%d;%d;%d;%d;%d;%d",
+                   &annee, &id_accident, &vehicule, &emplacement,
+                   &type_usager, &gravite, &genre, &naissance, &motif) != 9 ||
+            annee < ANNEE_MIN || annee > ANNEE_MAX) {
+
+            printf("Erreur : format du CSV invalide.\n");
+            exit(1);
+        }
+
+        indice = annee - ANNEE_MIN;
+
+        if (id_accident < 0 || id_accident >= tailles[indice]) {
+            printf("Erreur : identifiant invalide.\n");
+            exit(1);
+        }
+
+        if (accidents_vus[indice][id_accident] == 0) {
+            ajouter_accident(donnees, annee);
+            accidents_vus[indice][id_accident] = 1;
+        }
+
+        ajouter_victime(donnees, annee, gravite);
+    }
+
+    if (ferror(fichier)) {
+        printf("Erreur : lecture du fichier.\n");
+        exit(1);
+    }
+
+    // Liberer la memoire et fermer le fichier
+    for (i = 0; i < NB_ANNEES; i++) {
         free(accidents_vus[i]);
     }
+
     fclose(fichier);
 
     return 1;
 }
+
+
+
+
+
+        
+ 
