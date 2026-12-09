@@ -26,6 +26,21 @@ int main(int argc, char *argv[]) {
         initialiser_donnees_annees(&donnees);
         lire_csv_annees(nom_fichier, &donnees);
         lancer_menu_annees(&donnees);
+
+        } else if (strcmp(mode, "AGE_DATA") == 0) {
+        ChainonAge *liste_ages = lire_csv_ages(nom_fichier);
+
+        lancer_menu_ages(liste_ages);
+        liberer_liste_age(liste_ages);
+
+
+        } else if (strcmp(mode, "CRASH_DATA") == 0) {
+        printf("Mode CRASH_DATA en cours de developpement (fichier : %s).\n", nom_fichier);
+
+    } else {
+        printf("Erreur : mode '%s' inconnu.\n", mode);
+        printf("Modes disponibles : YEAR_DATA, AGE_DATA, CRASH_DATA\n");
+        return 1;
   
     return 0;
 }
