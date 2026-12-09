@@ -1,9 +1,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "donnees_annee.h"
 #include "lecture_csv.h"
-#include "menu_annee.h"
+#include "annee/donnees_annee.h"
+#include "annee/menu_annee.h"
+#include "age/donnees_age.h"
+#include "age/menu_age.h"
+
+
 
 int main(int argc, char *argv[]) {
 
