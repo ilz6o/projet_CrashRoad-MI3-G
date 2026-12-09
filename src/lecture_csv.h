@@ -1,8 +1,8 @@
 #ifndef LECTURE_CSV_H
 #define LECTURE_CSV_H
 
-#include "donnees_annee.h"
-#include "donnees_age.h"
+#include "annee/donnees_annee.h"
+#include "age/donnees_age.h"
 
 // Lecture du CSV pour le mode YEAR_DATA
 
