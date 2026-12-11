@@ -1,6 +1,10 @@
 #include "menu_crash.h"
 #include <stdio.h>
-
+#include <stdlib.h>
+#include <limits.h>
+#include <errno.h>
+#include <string.h>
+#include <ctype.h>
 // Libelles textuels pour l'affichage
 
 
@@ -99,27 +103,46 @@ void afficher_details_accident(Accident *accident, int annee, int id_accident) {
 
 
 int lire_entier_crash(int *valeur) {
-    int caractere, resultat;
+    char saisie[100];
+    char *fin;
+    long nombre;
+    int caractere;
 
     while (1) {
-        resultat = scanf("%d", valeur);
-
-        if (resultat == EOF) {
+        if (fgets(saisie, sizeof(saisie), stdin) == NULL) {
             return 0;
         }
 
-        if (resultat == 1) {
-            return 1;
+        // Refuser une saisie trop longue
+        if (strchr(saisie, '\n') == NULL && !feof(stdin)) {
+            while ((caractere = getchar()) != '\n'
+                   && caractere != EOF) {
+            }
+
+            printf("Saisie trop longue. Recommencez : ");
+            continue;
         }
 
-        while ((caractere = getchar()) != '\n' && caractere != EOF) {
+        // Convertir la saisie en nombre
+        errno = 0;
+        nombre = strtol(saisie, &fin, 10);
+
+        if (fin != saisie && errno == 0
+            && nombre >= INT_MIN && nombre <= INT_MAX) {
+
+            // Ignorer les espaces en fin de saisie
+            while (isspace((unsigned char)*fin)) {
+                fin++;
+            }
+
+            // Verifier que toute la saisie est correcte
+            if (*fin == '\0') {
+                *valeur = (int)nombre;
+                return 1;
+            }
         }
 
-        if (caractere == EOF) {
-            return 0;
-        }
-
-        printf("Saisie invalide. Entrez un nombre : ");
+        printf("Saisie invalide. Entrez un entier : ");
     }
 }
 
@@ -141,10 +164,22 @@ void lancer_menu_crash(Accident *arbre) {
             return;
         }
 
+        // Verification de l'annee
+        if (annee < 2005 || annee > 2024) {
+            printf("Annee invalide. Choisissez entre 2005 et 2024.\n");
+            continue;
+        }
+
         printf("Entrez le numero d'identifiant de l'accident : ");
 
         if (!lire_entier_crash(&id_accident)) {
             return;
+        }
+
+        // Verification de l'identifiant
+        if (id_accident <= 0) {
+            printf("Identifiant invalide. Entrez un entier positif.\n");
+            continue;
         }
 
         trouve = rechercher_accident(arbre, annee, id_accident);

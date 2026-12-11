@@ -120,32 +120,36 @@ void afficher_pyramide_age(ChainonAge *liste, int mode,
 // Lecture et verification d'un choix
 
 int lire_choix_age(int max) {
-    int choix, caractere, resultat;
+    int choix, caractere, valide;
 
     while (1) {
-
-        resultat = scanf("%d", &choix);
-
-        if (resultat == EOF) {
-            return -1;
-        }
-
-        if (resultat == 1 && choix >= 0 && choix <= max) {
-            return choix;
-        }
+        choix = -1;
+        valide = 1;
 
         while ((caractere = getchar()) != '\n'
                && caractere != EOF) {
+
+            if (choix == -1 && caractere >= '0'
+                && caractere <= '9') {
+
+                choix = caractere - '0';
+
+            } else {
+                valide = 0;
+            }
         }
 
         if (caractere == EOF) {
             return -1;
         }
 
+        if (valide == 1 && choix >= 0 && choix <= max) {
+            return choix;
+        }
+
         printf("Choix invalide. Reessayez : ");
     }
 }
-
 
 // Menu de consultation des ages
 

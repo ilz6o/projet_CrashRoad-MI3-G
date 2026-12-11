@@ -1,1 +1,9 @@
+# Fichiers de donnees
+*.csv
 
+# Executable et fichiers objets
+crashTech
+*.o
+
+# Resultats des tests Valgrind
+valgrind_*.txt
