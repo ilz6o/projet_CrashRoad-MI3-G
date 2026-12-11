@@ -6,6 +6,9 @@
 #include "annee/menu_annee.h"
 #include "age/donnees_age.h"
 #include "age/menu_age.h"
+#include "crash/donnees_crash.h"
+#include "crash/menu_crash.h"
+
 
 
 int main(int argc, char *argv[]) {
@@ -17,7 +20,7 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-  char *mode = argv[1];
+    char *mode = argv[1];
     char *nom_fichier = argv[2];
 
     if (strcmp(mode, "YEAR_DATA") == 0) {
@@ -27,20 +30,23 @@ int main(int argc, char *argv[]) {
         lire_csv_annees(nom_fichier, &donnees);
         lancer_menu_annees(&donnees);
 
-        } else if (strcmp(mode, "AGE_DATA") == 0) {
+    } else if (strcmp(mode, "AGE_DATA") == 0) {
         ChainonAge *liste_ages = lire_csv_ages(nom_fichier);
 
         lancer_menu_ages(liste_ages);
         liberer_liste_age(liste_ages);
 
+    } else if (strcmp(mode, "CRASH_DATA") == 0) {
+        Accident *arbre_crash = lire_csv_crash(nom_fichier);
 
-        } else if (strcmp(mode, "CRASH_DATA") == 0) {
-        printf("Mode CRASH_DATA en cours de developpement (fichier : %s).\n", nom_fichier);
+        lancer_menu_crash(arbre_crash);
+        liberer_arbre_crash(arbre_crash);
 
     } else {
         printf("Erreur : mode '%s' inconnu.\n", mode);
         printf("Modes disponibles : YEAR_DATA, AGE_DATA, CRASH_DATA\n");
         return 1;
-  
+    }
+
     return 0;
 }
