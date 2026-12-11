@@ -1,10 +1,6 @@
 #include "menu_crash.h"
 #include <stdio.h>
-#include <stdlib.h>
-#include <limits.h>
-#include <errno.h>
-#include <string.h>
-#include <ctype.h>
+
 // Libelles textuels pour l'affichage
 
 
@@ -103,49 +99,42 @@ void afficher_details_accident(Accident *accident, int annee, int id_accident) {
 
 
 int lire_entier_crash(int *valeur) {
-    char saisie[100];
-    char *fin;
-    long nombre;
     int caractere;
+    int nombre;
+    int nb_chiffres;
+    int valide;
 
     while (1) {
-        if (fgets(saisie, sizeof(saisie), stdin) == NULL) {
+        nombre = 0;
+        nb_chiffres = 0;
+        valide = 1;
+
+        while ((caractere = getchar()) != '\n'
+               && caractere != EOF) {
+
+            if (caractere >= '0' && caractere <= '9'
+                && nb_chiffres < 8) {
+
+                nombre = nombre * 10 + (caractere - '0');
+                nb_chiffres++;
+
+            } else {
+                valide = 0;
+            }
+        }
+
+        if (caractere == EOF) {
             return 0;
         }
 
-        // Refuser une saisie trop longue
-        if (strchr(saisie, '\n') == NULL && !feof(stdin)) {
-            while ((caractere = getchar()) != '\n'
-                   && caractere != EOF) {
-            }
-
-            printf("Saisie trop longue. Recommencez : ");
-            continue;
+        if (valide == 1 && nb_chiffres > 0) {
+            *valeur = nombre;
+            return 1;
         }
 
-        // Convertir la saisie en nombre
-        errno = 0;
-        nombre = strtol(saisie, &fin, 10);
-
-        if (fin != saisie && errno == 0
-            && nombre >= INT_MIN && nombre <= INT_MAX) {
-
-            // Ignorer les espaces en fin de saisie
-            while (isspace((unsigned char)*fin)) {
-                fin++;
-            }
-
-            // Verifier que toute la saisie est correcte
-            if (*fin == '\0') {
-                *valeur = (int)nombre;
-                return 1;
-            }
-        }
-
-        printf("Saisie invalide. Entrez un entier : ");
+        printf("Saisie invalide. Entrez un entier positif ou nul : ");
     }
 }
-
 
 
 
@@ -166,7 +155,7 @@ void lancer_menu_crash(Accident *arbre) {
 
         // Verification de l'annee
         if (annee < 2005 || annee > 2024) {
-            printf("Annee invalide. Choisissez entre 2005 et 2024.\n");
+            printf("Erreur : annee comprise entre 2005 et 2024.\n");
             continue;
         }
 
@@ -178,7 +167,7 @@ void lancer_menu_crash(Accident *arbre) {
 
         // Verification de l'identifiant
         if (id_accident <= 0) {
-            printf("Identifiant invalide. Entrez un entier positif.\n");
+            printf("Erreur : identifiant invalide.\n");
             continue;
         }
 
