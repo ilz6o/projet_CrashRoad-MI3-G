@@ -166,10 +166,36 @@ int lire_choix_age(int max) {
 }
 
 
+// Choix du type d'usager
+
+static int choisir_type_usager() {
+    printf("\n\033[38;5;183mFILTRE PAR TYPE D'USAGER\033[0m\n");
+    printf("0. Tous\n");
+    printf("1. Conducteurs\n");
+    printf("2. Passagers\n");
+    printf("3. Pietons\n");
+    printf("\033[38;5;183mType d'usager : \033[0m");
+
+    return lire_choix_age(3);
+}
+
+
+// Choix du genre
+
+static int choisir_genre() {
+    printf("\n\033[38;5;183mFILTRE PAR GENRE\033[0m\n");
+    printf("0. Tous\n");
+    printf("1. Hommes\n");
+    printf("2. Femmes\n");
+    printf("\033[38;5;183mGenre : \033[0m");
+
+    return lire_choix_age(2);
+}
+
+
 // Menu de consultation des ages
 
 void lancer_menu_ages(ChainonAge *liste) {
-
     int mode, type_usager, genre;
 
     while (1) {
@@ -191,29 +217,33 @@ void lancer_menu_ages(ChainonAge *liste) {
             return;
         }
 
-        printf("\n\033[38;5;183mFILTRE\033[0m\n");
-        printf("0. Tous\n");
-        printf("1. Conducteurs\n");
-        printf("2. Passagers\n");
-        printf("3. Pietons\n");
-        printf("\033[38;5;183mType d'usager : \033[0m");
+        if (mode == 1) {
 
-        type_usager = lire_choix_age(3);
+            type_usager = choisir_type_usager();
 
-        if (type_usager == -1) {
-            return;
-        }
+            if (type_usager == -1) {
+                return;
+            }
 
-        printf("\n\033[38;5;183mFILTRE\033[0m\n");
-        printf("0. Tous\n");
-        printf("1. Hommes\n");
-        printf("2. Femmes\n");
-        printf("\033[38;5;183mGenre : \033[0m");
+            genre = choisir_genre();
 
-        genre = lire_choix_age(2);
+            if (genre == -1) {
+                return;
+            }
 
-        if (genre == -1) {
-            return;
+        } else {
+
+            genre = choisir_genre();
+
+            if (genre == -1) {
+                return;
+            }
+
+            type_usager = choisir_type_usager();
+
+            if (type_usager == -1) {
+                return;
+            }
         }
 
         afficher_pyramide_age(liste, mode, type_usager, genre);
