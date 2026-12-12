@@ -16,6 +16,7 @@ typedef struct victime {
 typedef struct vehicule {
     int id_vehicule;
     int motif;
+    int priorite_motif;
     Victime *victimes;
     struct vehicule *suivant;
 } Vehicule;

@@ -58,18 +58,41 @@ Vehicule *ajouter_vehicule_accident(Vehicule *liste, int id_vehicule, int motif,
     Vehicule *courant = liste;
     Vehicule *precedent = NULL;
     Vehicule *nouveau;
+    int priorite = 0;
+
+    // Determination de la priorite du motif
+    if (motif <= 0) {
+        motif = 0;
+    } else if (type_usager == 1) {
+        priorite = 2;
+    } else {
+        priorite = 1;
+    }
 
     while (courant != NULL) {
         if (courant->id_vehicule == id_vehicule) {
+
+            // Mise a jour du motif si plus prioritaire
+            if (priorite > courant->priorite_motif ||
+                (priorite == courant->priorite_motif
+                 && motif < courant->motif)) {
+
+                courant->motif = motif;
+                courant->priorite_motif = priorite;
+            }
+
             courant->victimes = ajouter_victime_vehicule(
                 courant->victimes, age, type_usager, genre, gravite);
+
             return liste;
         }
+
         precedent = courant;
         courant = courant->suivant;
     }
 
     nouveau = malloc(sizeof(Vehicule));
+
     if (nouveau == NULL) {
         printf("Erreur : allocation memoire vehicule.\n");
         exit(1);
@@ -77,6 +100,7 @@ Vehicule *ajouter_vehicule_accident(Vehicule *liste, int id_vehicule, int motif,
 
     nouveau->id_vehicule = id_vehicule;
     nouveau->motif = motif;
+    nouveau->priorite_motif = priorite;
     nouveau->victimes = creer_victime(age, type_usager, genre, gravite);
     nouveau->suivant = NULL;
 
@@ -85,6 +109,7 @@ Vehicule *ajouter_vehicule_accident(Vehicule *liste, int id_vehicule, int motif,
     }
 
     precedent->suivant = nouveau;
+
     return liste;
 }
 
