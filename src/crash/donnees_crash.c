@@ -29,38 +29,57 @@ Victime *creer_victime(int age, int type_usager, int genre, int gravite) {
 }
 
 
-// Ajout d'une victime en fin de liste d'un vehicule
+// Ordre d'affichage des usagers
+
+int ordre_usager(int type) {
+    if (type >= 1 && type <= 3) {
+        return type;
+    }
+
+    return 4;
+}
+
+
+// Insertion triee d'une victime
 
 Victime *ajouter_victime_vehicule(Victime *liste, int age,
                                   int type_usager, int genre, int gravite) {
-    Victime *nouveau = creer_victime(age, type_usager, genre, gravite);
-    Victime *courant;
 
-    if (liste == NULL) {
+    Victime *nouveau = creer_victime(age, type_usager, genre, gravite);
+    Victime *courant = liste;
+    Victime *precedent = NULL;
+
+    while (courant != NULL &&
+           ordre_usager(courant->type_usager) <= ordre_usager(type_usager)) {
+
+        precedent = courant;
+        courant = courant->suivant;
+    }
+
+    nouveau->suivant = courant;
+
+    if (precedent == NULL) {
         return nouveau;
     }
 
-    courant = liste;
-    while (courant->suivant != NULL) {
-        courant = courant->suivant;
-    }
-    courant->suivant = nouveau;
+    precedent->suivant = nouveau;
 
     return liste;
 }
 
-
-// Ajout ou mise a jour d'un vehicule dans un accident
+// Insertion triee ou mise a jour d'un vehicule
 
 Vehicule *ajouter_vehicule_accident(Vehicule *liste, int id_vehicule, int motif,
                                     int age, int type_usager,
                                     int genre, int gravite) {
+
     Vehicule *courant = liste;
     Vehicule *precedent = NULL;
     Vehicule *nouveau;
     int priorite = 0;
 
     // Determination de la priorite du motif
+
     if (motif <= 0) {
         motif = 0;
     } else if (type_usager == 1) {
@@ -69,27 +88,32 @@ Vehicule *ajouter_vehicule_accident(Vehicule *liste, int id_vehicule, int motif,
         priorite = 1;
     }
 
-    while (courant != NULL) {
-        if (courant->id_vehicule == id_vehicule) {
+    // Recherche de la position du vehicule
 
-            // Mise a jour du motif si plus prioritaire
-            if (priorite > courant->priorite_motif ||
-                (priorite == courant->priorite_motif
-                 && motif < courant->motif)) {
-
-                courant->motif = motif;
-                courant->priorite_motif = priorite;
-            }
-
-            courant->victimes = ajouter_victime_vehicule(
-                courant->victimes, age, type_usager, genre, gravite);
-
-            return liste;
-        }
-
+    while (courant != NULL && courant->id_vehicule < id_vehicule) {
         precedent = courant;
         courant = courant->suivant;
     }
+
+    // Si le vehicule existe deja
+
+    if (courant != NULL && courant->id_vehicule == id_vehicule) {
+
+        if (priorite > courant->priorite_motif ||
+            (priorite == courant->priorite_motif
+             && motif < courant->motif)) {
+
+            courant->motif = motif;
+            courant->priorite_motif = priorite;
+        }
+
+        courant->victimes = ajouter_victime_vehicule(
+            courant->victimes, age, type_usager, genre, gravite);
+
+        return liste;
+    }
+
+    // Creation d'un nouveau vehicule
 
     nouveau = malloc(sizeof(Vehicule));
 
@@ -102,7 +126,10 @@ Vehicule *ajouter_vehicule_accident(Vehicule *liste, int id_vehicule, int motif,
     nouveau->motif = motif;
     nouveau->priorite_motif = priorite;
     nouveau->victimes = creer_victime(age, type_usager, genre, gravite);
-    nouveau->suivant = NULL;
+
+    // Insertion a la bonne position
+
+    nouveau->suivant = courant;
 
     if (precedent == NULL) {
         return nouveau;
@@ -112,7 +139,6 @@ Vehicule *ajouter_vehicule_accident(Vehicule *liste, int id_vehicule, int motif,
 
     return liste;
 }
-
 
 // Creation d'un noeud Accident pour l'AVL
 

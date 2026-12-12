@@ -14,7 +14,7 @@
 int main(int argc, char *argv[]) {
 
     if (argc != 3) {
-        printf("Erreur : nombre d'arguments incorrect.\n");
+        printf("\033[38;5;210mErreur : nombre d'arguments incorrect.\033[0m\n");
         printf("Usage : %s <MODE> <fichier.csv>\n", argv[0]);
         printf("Modes disponibles : YEAR_DATA, AGE_DATA, CRASH_DATA\n");
         return 1;
@@ -43,7 +43,7 @@ int main(int argc, char *argv[]) {
         liberer_arbre_crash(arbre_crash);
 
     } else {
-        printf("Erreur : mode '%s' inconnu.\n", mode);
+       printf("\033[38;5;210mErreur : mode '%s' inconnu.\033[0m\n", mode);
         printf("Modes disponibles : YEAR_DATA, AGE_DATA, CRASH_DATA\n");
         return 1;
     }

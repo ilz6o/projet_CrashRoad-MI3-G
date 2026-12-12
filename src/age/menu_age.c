@@ -1,3 +1,4 @@
+
 #include "menu_age.h"
 #include <stdio.h>
 
@@ -9,7 +10,6 @@ int compter_personnes_age(ChainonAge *chainon, int type, int genre) {
 
     for (i = 0; i < NB_TYPES_USAGERS; i++) {
         for (j = 0; j < NB_GENRES; j++) {
-
             if ((type == -1 || type == i) &&
                 (genre == -1 || genre == j)) {
 
@@ -34,9 +34,10 @@ void afficher_pyramide_age(ChainonAge *liste, int mode,
 
     ChainonAge *courant;
 
-    int categorie, nb_categories, type, sexe;
+    int i, categorie, nb_categories, type, sexe;
     int total, nombre, j;
     float pourcentage;
+    const char *couleur;
 
     if (mode == 1) {
         nb_categories = NB_TYPES_USAGERS;
@@ -44,7 +45,16 @@ void afficher_pyramide_age(ChainonAge *liste, int mode,
         nb_categories = NB_GENRES;
     }
 
-    for (categorie = 0; categorie < nb_categories; categorie++) {
+    // Afficher les categories inconnues en dernier
+
+    for (i = 1; i <= nb_categories; i++) {
+        categorie = i % nb_categories;
+
+        if (categorie == 0) {
+            couleur = "\033[38;5;245m";
+        } else {
+            couleur = "\033[38;5;183m";
+        }
 
         type = type_usager;
         sexe = genre;
@@ -59,7 +69,7 @@ void afficher_pyramide_age(ChainonAge *liste, int mode,
             }
 
             type = categorie;
-            printf("\n--- %s ---\n", types[categorie]);
+            printf("\n%s%s\033[0m\n", couleur, types[categorie]);
 
         } else {
 
@@ -68,8 +78,10 @@ void afficher_pyramide_age(ChainonAge *liste, int mode,
             }
 
             sexe = categorie;
-            printf("\n--- %s ---\n", genres[categorie]);
+            printf("\n%s%s\033[0m\n", couleur, genres[categorie]);
         }
+
+        printf("----------------------------------------\n");
 
         // Premier parcours : calcul du total
 
@@ -82,12 +94,12 @@ void afficher_pyramide_age(ChainonAge *liste, int mode,
         }
 
         if (total == 0) {
-            printf("Aucune personne pour cette categorie.\n");
+            printf("\033[38;5;245mAucune personne pour cette categorie.\033[0m\n");
             continue;
         }
 
         printf("Nombre de personnes : %d\n", total);
-        printf("Une etoile = environ 1 %%\n");
+        printf("Une etoile = environ 1 %%\n\n");
 
         // Second parcours : affichage des pourcentages
 
@@ -104,11 +116,13 @@ void afficher_pyramide_age(ChainonAge *liste, int mode,
                 printf("%3d ans | %6.2f %% | ",
                        courant->age, pourcentage);
 
+                printf("%s", couleur);
+
                 for (j = 0; j < (int)(pourcentage + 0.5f); j++) {
                     printf("*");
                 }
 
-                printf("\n");
+                printf("\033[0m\n");
             }
 
             courant = courant->suivant;
@@ -147,9 +161,10 @@ int lire_choix_age(int max) {
             return choix;
         }
 
-        printf("Choix invalide. Reessayez : ");
+        printf("\033[38;5;210mChoix invalide.\033[0m Reessayez : ");
     }
 }
+
 
 // Menu de consultation des ages
 
@@ -159,11 +174,16 @@ void lancer_menu_ages(ChainonAge *liste) {
 
     while (1) {
 
-        printf("\n===== AGE_DATA =====\n");
+        printf("\n\033[38;5;183mCrashRoad | MI3-G\033[0m\n");
+        printf("Analyse des accidents routiers\n");
+        printf("\033[38;5;183m----------------------------------------\033[0m\n");
+
+        printf("\033[38;5;183m02 / STATISTIQUES PAR AGE\033[0m\n\n");
+
         printf("1. Statistiques par type d'usager\n");
         printf("2. Statistiques par genre\n");
-        printf("0. Quitter\n");
-        printf("Votre choix : ");
+        printf("\033[38;5;245m0. Quitter\033[0m\n");
+        printf("\033[38;5;183mVotre choix : \033[0m");
 
         mode = lire_choix_age(2);
 
@@ -171,11 +191,12 @@ void lancer_menu_ages(ChainonAge *liste) {
             return;
         }
 
-        printf("\n0. Tous\n");
+        printf("\n\033[38;5;183mFILTRE\033[0m\n");
+        printf("0. Tous\n");
         printf("1. Conducteurs\n");
         printf("2. Passagers\n");
         printf("3. Pietons\n");
-        printf("Type d'usager : ");
+        printf("\033[38;5;183mType d'usager : \033[0m");
 
         type_usager = lire_choix_age(3);
 
@@ -183,10 +204,11 @@ void lancer_menu_ages(ChainonAge *liste) {
             return;
         }
 
-        printf("\n0. Tous\n");
+        printf("\n\033[38;5;183mFILTRE\033[0m\n");
+        printf("0. Tous\n");
         printf("1. Hommes\n");
         printf("2. Femmes\n");
-        printf("Genre : ");
+        printf("\033[38;5;183mGenre : \033[0m");
 
         genre = lire_choix_age(2);
 

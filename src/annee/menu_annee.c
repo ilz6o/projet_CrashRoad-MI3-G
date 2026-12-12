@@ -1,3 +1,4 @@
+
 #include "menu_annee.h"
 #include <stdio.h>
 
@@ -11,25 +12,37 @@ void afficher_statistiques_annee(StatistiquesAnnee stats) {
         total_victimes += stats.victimes[i];
     }
 
-    printf("\n========================================\n");
-    printf("   STATISTIQUES DE L'ANNEE %d\n", stats.annee);
-    printf("========================================\n");
+    printf("\n\033[38;5;183m01 / STATISTIQUES ANNUELLES\033[0m\n");
+    printf("Annee %d\n", stats.annee);
+    printf("----------------------------------------\n\n");
 
-    printf("Nombre total d'accidents : %d\n", stats.nombre_accidents);
-    printf("Nombre total de personnes impliquees : %d\n", total_victimes);
+    printf("%-25s : %d\n", "Accidents", stats.nombre_accidents);
+    printf("%-25s : %d\n", "Personnes impliquees", total_victimes);
 
-    printf("  - Indemnes       : %d\n", stats.victimes[1]);
-    printf("  - Tues           : %d\n", stats.victimes[2]);
-    printf("  - Blesses graves : %d\n", stats.victimes[3]);
-    printf("  - Blesses legers : %d\n", stats.victimes[4]);
+    printf("\n----------------------------------------\n");
+
+    printf("\033[38;5;151m%-25s : %d\033[0m\n",
+           "Indemnes", stats.victimes[1]);
+
+    printf("\033[38;5;222m%-25s : %d\033[0m\n",
+           "Blesses legers", stats.victimes[4]);
+
+    printf("\033[38;5;216m%-25s : %d\033[0m\n",
+           "Blesses graves", stats.victimes[3]);
+
+    printf("\033[38;5;210m%-25s : %d\033[0m\n",
+           "Tues", stats.victimes[2]);
 
     if (stats.victimes[0] > 0) {
-        printf("  - Non renseigne  : %d\n", stats.victimes[0]);
+        printf("\033[38;5;245m%-25s : %d\033[0m\n",
+               "Non renseigne", stats.victimes[0]);
     }
 
-    printf("========================================\n");
+    printf("----------------------------------------\n");
 }
 
+
+// Lecture et verification d'un entier
 
 static int lire_entier_annee(int *valeur) {
     int caractere;
@@ -65,7 +78,7 @@ static int lire_entier_annee(int *valeur) {
             return 1;
         }
 
-        printf("Saisie invalide. Entrez un entier : ");
+        printf("\033[38;5;210mSaisie invalide.\033[0m Entrez un entier : ");
     }
 }
 
@@ -77,10 +90,14 @@ void lancer_menu_annees(DonneesAnnees *donnees) {
     int indice;
 
     while (1) {
-        printf("\n--- Menu YEAR_DATA (%d - %d) ---\n",
-               ANNEE_MIN, ANNEE_MAX);
 
-        printf("Entrez une annee a consulter (ou 0 pour quitter) : ");
+        printf("\n\033[38;5;183mCrashRoad | MI3-G\033[0m\n");
+        printf("Analyse des accidents routiers\n");
+        printf("\033[38;5;183m----------------------------------------\033[0m\n");
+
+        printf("YEAR_DATA | %d - %d\n", ANNEE_MIN, ANNEE_MAX);
+        printf("\033[38;5;245m0 - Quitter\033[0m\n");
+        printf("\033[38;5;183mAnnee a consulter : \033[0m");
 
         if (!lire_entier_annee(&choix)) {
             return;
@@ -95,7 +112,7 @@ void lancer_menu_annees(DonneesAnnees *donnees) {
             indice = choix - ANNEE_MIN;
             afficher_statistiques_annee(donnees->annees[indice]);
         } else {
-            printf("Erreur : l'annee doit etre comprise entre %d et %d.\n",
+            printf("\033[38;5;210mErreur : l'annee doit etre comprise entre %d et %d.\033[0m\n",
                    ANNEE_MIN, ANNEE_MAX);
         }
     }

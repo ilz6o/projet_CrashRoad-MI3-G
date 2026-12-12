@@ -1,9 +1,8 @@
+
 #include "menu_crash.h"
 #include <stdio.h>
 
 // Libelles textuels pour l'affichage
-
-
 
 const char *libelle_type_usager(int type) {
     switch (type) {
@@ -45,45 +44,65 @@ const char *libelle_motif(int motif) {
 }
 
 
+// Couleur selon la gravite
+
+const char *couleur_gravite(int gravite) {
+    switch (gravite) {
+        case 1: return "\033[38;5;151m";
+        case 2: return "\033[38;5;210m";
+        case 3: return "\033[38;5;216m";
+        case 4: return "\033[38;5;222m";
+        default: return "\033[38;5;245m";
+    }
+}
 
 
+// Affichage des details d'un accident
 
-
-void afficher_details_accident(Accident *accident, int annee, int id_accident) {
+void afficher_details_accident(Accident *accident,
+                               int annee, int id_accident) {
     Vehicule *vehicule;
     Victime *victime;
     int num_personne;
 
-    printf("\n=================================================\n");
-    printf("   DETAILS DE L'ACCIDENT %d (ANNEE %d)\n", id_accident, annee);
-    printf("=================================================\n");
+    printf("\n----------------------------------------\n");
+    printf("\033[38;5;183m03 / DETAILS DE L'ACCIDENT\033[0m\n");
+    printf("Accident #%d | Annee %d\n", id_accident, annee);
+    printf("----------------------------------------\n");
 
     vehicule = accident->vehicules;
 
     while (vehicule != NULL) {
+
         if (vehicule->id_vehicule == 0) {
-            printf("\n[ Usagers sans vehicule / Pietons ]\n");
+            printf("\n\033[38;5;183mUsagers sans vehicule / Pietons\033[0m\n");
         } else {
-            printf("\n[ Vehicule #%d | Motif : %s ]\n",
-                   vehicule->id_vehicule, libelle_motif(vehicule->motif));
+            printf("\n\033[38;5;183mVehicule #%d\033[0m\n",
+                   vehicule->id_vehicule);
+
+            printf("Motif : %s\n",
+                   libelle_motif(vehicule->motif));
         }
 
         victime = vehicule->victimes;
         num_personne = 1;
 
         while (victime != NULL) {
+
             printf("  %d. %s | %s | ",
                    num_personne,
                    libelle_type_usager(victime->type_usager),
                    libelle_genre(victime->genre));
 
             if (victime->age >= 0) {
-                printf("%d ans | ", victime->age);
+                printf("%d ans", victime->age);
             } else {
-                printf("Age inconnu | ");
+                printf("Age inconnu");
             }
 
-            printf("Etat : %s\n", libelle_gravite(victime->gravite));
+            printf("\n     %sEtat : %s\033[0m\n",
+                   couleur_gravite(victime->gravite),
+                   libelle_gravite(victime->gravite));
 
             victime = victime->suivant;
             num_personne++;
@@ -92,11 +111,11 @@ void afficher_details_accident(Accident *accident, int annee, int id_accident) {
         vehicule = vehicule->suivant;
     }
 
-    printf("\n=================================================\n");
+    printf("\n----------------------------------------\n");
 }
 
 
-
+// Lecture et verification d'un entier
 
 int lire_entier_crash(int *valeur) {
     int caractere;
@@ -132,49 +151,52 @@ int lire_entier_crash(int *valeur) {
             return 1;
         }
 
-        printf("Saisie invalide. Entrez un entier positif ou nul : ");
+        printf("\033[38;5;210mSaisie invalide.\033[0m Entrez un entier positif ou nul : ");
     }
 }
 
 
-
-
+// Menu de consultation des accidents
 
 void lancer_menu_crash(Accident *arbre) {
     int annee, id_accident;
     Accident *trouve;
 
     while (1) {
-        printf("\n===== MENU CRASH_DATA =====\n");
-        printf("Entrez l'annee de l'accident (ou 0 pour quitter) : ");
+
+        printf("\n\033[38;5;183mCrashRoad | MI3-G\033[0m\n");
+        printf("Analyse des accidents routiers\n");
+        printf("\033[38;5;183m----------------------------------------\033[0m\n");
+
+        printf("CRASH_DATA | 2005 - 2024\n");
+        printf("\033[38;5;245m0 - Quitter\033[0m\n");
+        printf("\033[38;5;183mAnnee de l'accident : \033[0m");
 
         if (!lire_entier_crash(&annee) || annee == 0) {
             printf("Fin de la consultation. Au revoir !\n");
             return;
         }
 
-        // Verification de l'annee
         if (annee < 2005 || annee > 2024) {
-            printf("Erreur : annee comprise entre 2005 et 2024.\n");
+            printf("\033[38;5;210mErreur : annee comprise entre 2005 et 2024.\033[0m\n");
             continue;
         }
 
-        printf("Entrez le numero d'identifiant de l'accident : ");
+        printf("\033[38;5;183mIdentifiant de l'accident : \033[0m");
 
         if (!lire_entier_crash(&id_accident)) {
             return;
         }
 
-        // Verification de l'identifiant
         if (id_accident <= 0) {
-            printf("Erreur : identifiant invalide.\n");
+            printf("\033[38;5;210mErreur : identifiant invalide.\033[0m\n");
             continue;
         }
 
         trouve = rechercher_accident(arbre, annee, id_accident);
 
         if (trouve == NULL) {
-            printf("Aucun accident trouve pour l'annee %d avec l'identifiant %d.\n",
+            printf("\033[38;5;210mAucun accident trouve pour l'annee %d avec l'identifiant %d.\033[0m\n",
                    annee, id_accident);
         } else {
             afficher_details_accident(trouve, annee, id_accident);
