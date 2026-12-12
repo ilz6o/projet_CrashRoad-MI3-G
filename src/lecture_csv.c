@@ -1,9 +1,40 @@
 #include "lecture_csv.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <limits.h>
 
 #define TAILLE_LIGNE 256
+
+// Lire les neuf champs et verifier la fin de la ligne
+static int lire_ligne_csv(char ligne[], int *annee, int *id_accident,
+                          int *vehicule, int *emplacement, int *type_usager,
+                          int *gravite, int *genre, int *naissance, int *motif) {
+    char reste;
+
+    // Au plus 8 caracteres par entier : pas de depassement de int
+    if (sscanf(ligne, "%8d;%8d;%8d;%8d;%8d;%8d;%8d;%8d;%8d %c",
+               annee, id_accident, vehicule, emplacement, type_usager,
+               gravite, genre, naissance, motif, &reste) != 9) {
+        return 0;
+    }
+
+    if (*annee < ANNEE_MIN || *annee > ANNEE_MAX ||
+        *id_accident <= 0 || *naissance < 0 || *naissance > *annee) {
+        return 0;
+    }
+
+    return 1;
+}
+
+// Liberer les tableaux temporaires et fermer le fichier
+static void nettoyer_lecture_annees(FILE *fichier, char *accidents_vus[]) {
+    int i;
+
+    for (i = 0; i < NB_ANNEES; i++) {
+        free(accidents_vus[i]);
+    }
+
+    fclose(fichier);
+}
 
 int lire_csv_annees(char nom_fichier[], DonneesAnnees *donnees) {
 
@@ -26,6 +57,7 @@ int lire_csv_annees(char nom_fichier[], DonneesAnnees *donnees) {
     // Ignorer la ligne des noms de colonnes
     if (fgets(ligne, TAILLE_LIGNE, fichier) == NULL) {
         printf("Erreur : fichier vide ou illisible.\n");
+        nettoyer_lecture_annees(fichier, accidents_vus);
         exit(1);
     }
 
@@ -36,11 +68,11 @@ int lire_csv_annees(char nom_fichier[], DonneesAnnees *donnees) {
             continue;
         }
 
-        if (sscanf(ligne, "%d;%d", &annee, &id_accident) != 2 ||
-            annee < ANNEE_MIN || annee > ANNEE_MAX ||
-            id_accident < 0 || id_accident == INT_MAX) {
-
-            printf("Erreur : annee ou identifiant invalide.\n");
+        if (!lire_ligne_csv(ligne, &annee, &id_accident, &vehicule,
+                            &emplacement, &type_usager, &gravite, &genre,
+                            &naissance, &motif)) {
+            printf("Erreur : format CSV, annee, identifiant ou naissance invalide.\n");
+            nettoyer_lecture_annees(fichier, accidents_vus);
             exit(1);
         }
 
@@ -53,6 +85,7 @@ int lire_csv_annees(char nom_fichier[], DonneesAnnees *donnees) {
 
     if (ferror(fichier)) {
         printf("Erreur : lecture du fichier.\n");
+        nettoyer_lecture_annees(fichier, accidents_vus);
         exit(1);
     }
 
@@ -65,6 +98,7 @@ int lire_csv_annees(char nom_fichier[], DonneesAnnees *donnees) {
 
             if (accidents_vus[i] == NULL) {
                 printf("Erreur : allocation memoire.\n");
+                nettoyer_lecture_annees(fichier, accidents_vus);
                 exit(1);
             }
 
@@ -79,6 +113,7 @@ int lire_csv_annees(char nom_fichier[], DonneesAnnees *donnees) {
         fgets(ligne, TAILLE_LIGNE, fichier) == NULL) {
 
         printf("Erreur : impossible de relire le fichier.\n");
+        nettoyer_lecture_annees(fichier, accidents_vus);
         exit(1);
     }
 
@@ -89,19 +124,19 @@ int lire_csv_annees(char nom_fichier[], DonneesAnnees *donnees) {
             continue;
         }
 
-        if (sscanf(ligne, "%d;%d;%d;%d;%d;%d;%d;%d;%d",
-                   &annee, &id_accident, &vehicule, &emplacement,
-                   &type_usager, &gravite, &genre, &naissance, &motif) != 9 ||
-            annee < ANNEE_MIN || annee > ANNEE_MAX) {
-
-            printf("Erreur : format du CSV invalide.\n");
+        if (!lire_ligne_csv(ligne, &annee, &id_accident, &vehicule,
+                            &emplacement, &type_usager, &gravite, &genre,
+                            &naissance, &motif)) {
+            printf("Erreur : format CSV, annee, identifiant ou naissance invalide.\n");
+            nettoyer_lecture_annees(fichier, accidents_vus);
             exit(1);
         }
 
         indice = annee - ANNEE_MIN;
 
-        if (id_accident < 0 || id_accident >= tailles[indice]) {
+        if (id_accident <= 0 || id_accident >= tailles[indice]) {
             printf("Erreur : identifiant invalide.\n");
+            nettoyer_lecture_annees(fichier, accidents_vus);
             exit(1);
         }
 
@@ -115,15 +150,12 @@ int lire_csv_annees(char nom_fichier[], DonneesAnnees *donnees) {
 
     if (ferror(fichier)) {
         printf("Erreur : lecture du fichier.\n");
+        nettoyer_lecture_annees(fichier, accidents_vus);
         exit(1);
     }
 
     // Liberer la memoire et fermer le fichier
-    for (i = 0; i < NB_ANNEES; i++) {
-        free(accidents_vus[i]);
-    }
-
-    fclose(fichier);
+    nettoyer_lecture_annees(fichier, accidents_vus);
 
     return 1;
 }
@@ -151,6 +183,8 @@ ChainonAge *lire_csv_ages(char nom_fichier[]) {
 
     if (fgets(ligne, TAILLE_LIGNE, fichier) == NULL) {
         printf("Erreur : fichier vide ou illisible.\n");
+        liberer_liste_age(liste);
+        fclose(fichier);
         exit(1);
     }
 
@@ -162,19 +196,12 @@ ChainonAge *lire_csv_ages(char nom_fichier[]) {
             continue;
         }
 
-        if (sscanf(ligne, "%d;%d;%d;%d;%d;%d;%d;%d;%d",
-                   &annee, &id_accident, &vehicule, &emplacement,
-                   &type_usager, &gravite, &genre, &naissance,
-                   &motif) != 9) {
-
-            printf("Erreur : format du CSV invalide.\n");
-            exit(1);
-        }
-
-        if (annee < ANNEE_MIN || annee > ANNEE_MAX ||
-            naissance < 0 || naissance > annee) {
-
-            printf("Erreur : annee invalide.\n");
+        if (!lire_ligne_csv(ligne, &annee, &id_accident, &vehicule,
+                            &emplacement, &type_usager, &gravite, &genre,
+                            &naissance, &motif)) {
+            printf("Erreur : format CSV, annee, identifiant ou naissance invalide.\n");
+            liberer_liste_age(liste);
+            fclose(fichier);
             exit(1);
         }
 
@@ -191,6 +218,8 @@ ChainonAge *lire_csv_ages(char nom_fichier[]) {
 
     if (ferror(fichier)) {
         printf("Erreur : lecture du fichier.\n");
+        liberer_liste_age(liste);
+        fclose(fichier);
         exit(1);
     }
 
@@ -222,6 +251,8 @@ Accident *lire_csv_crash(char nom_fichier[]) {
 
     if (fgets(ligne, TAILLE_LIGNE, fichier) == NULL) {
         printf("Erreur : fichier vide ou illisible.\n");
+        liberer_arbre_crash(arbre);
+        fclose(fichier);
         exit(1);
     }
 
@@ -231,19 +262,12 @@ Accident *lire_csv_crash(char nom_fichier[]) {
             continue;
         }
 
-        if (sscanf(ligne, "%d;%d;%d;%d;%d;%d;%d;%d;%d",
-                   &annee, &id_accident, &vehicule, &emplacement,
-                   &type_usager, &gravite, &genre, &naissance,
-                   &motif) != 9) {
-
-            printf("Erreur : format du CSV invalide.\n");
-            exit(1);
-        }
-
-        if (annee < ANNEE_MIN || annee > ANNEE_MAX ||
-            naissance < 0 || naissance > annee) {
-
-            printf("Erreur : annee invalide.\n");
+        if (!lire_ligne_csv(ligne, &annee, &id_accident, &vehicule,
+                            &emplacement, &type_usager, &gravite, &genre,
+                            &naissance, &motif)) {
+            printf("Erreur : format CSV, annee, identifiant ou naissance invalide.\n");
+            liberer_arbre_crash(arbre);
+            fclose(fichier);
             exit(1);
         }
 
@@ -259,6 +283,8 @@ Accident *lire_csv_crash(char nom_fichier[]) {
 
     if (ferror(fichier)) {
         printf("Erreur : lecture du fichier.\n");
+        liberer_arbre_crash(arbre);
+        fclose(fichier);
         exit(1);
     }
 
@@ -266,7 +292,3 @@ Accident *lire_csv_crash(char nom_fichier[]) {
 
     return arbre;
 }
-
-
-        
- 

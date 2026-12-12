@@ -38,8 +38,12 @@ const char *libelle_motif(int motif) {
         case 3: return "Courses - achats";
         case 4: return "Utilisation professionnelle";
         case 5: return "Promenade - loisirs";
-        case 9: return "Autre";
-        default: return "Non renseigne";
+
+        default:
+            if (motif >= 6) {
+                return "Autre";
+            }
+            return "Non renseigne";
     }
 }
 

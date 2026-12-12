@@ -26,7 +26,6 @@ int main(int argc, char *argv[]) {
     if (strcmp(mode, "YEAR_DATA") == 0) {
         DonneesAnnees donnees;
 
-        initialiser_donnees_annees(&donnees);
         lire_csv_annees(nom_fichier, &donnees);
         lancer_menu_annees(&donnees);
 
