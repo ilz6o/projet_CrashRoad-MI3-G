@@ -64,6 +64,6 @@ Le fichier CSV contient une ligne par personne impliquée. Selon le mode choisi 
 
 ## Auteurs
 
-- Membre 1
-- Membre 2
-- Membre 3
+- Mermouda Ilyes
+- Srinivasan Simon
+- Ameur Mourad
